@@ -230,11 +230,11 @@ Content-Type: application/json
 
 ### Example successful response
 
-`201 Created`, with `Location: /v1/reservations/rsv_8f3a2c`. The reservation is confirmed before the response is returned.
+`201 Created`, with `Location: /v1/reservations/4108af0f-58f3-446c-9967-78a04284e0de`. The reservation is confirmed before the response is returned.
 
 ```json
 {
-  "reservation_id": "rsv_8f3a2c",
+  "reservation_id": "4108af0f-58f3-446c-9967-78a04284e0de",
   "status": "CONFIRMED",
   "travel_agency_id": 42,
   "hotel_id": 1234,
