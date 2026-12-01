@@ -40,3 +40,7 @@ Solid arrows are synchronous calls. Dashed arrows are asynchronous.
 | Worker | Takes jobs from the Queue and sends reservation emails. | Runs email sending in the background, outside the request path. | Reads from the Queue. Calls the external Email Provider. |
 
 ## Notes
+
+- Both services share one PostgreSQL database so that a reservation can be created in a single transaction. To keep ownership clear, only the Reservation Service writes availability and reservation data; the Search Service is read only.
+- Search queries rely on database indexes first. If search conditions become more complex or the data grows further, a read replica or a dedicated search engine can be added (see [Part 11](07-tradeoffs-and-assumptions.md)).
+- Monitoring is covered in [Part 10](06-production-readiness.md) and is left out of the diagram to keep it simple.
