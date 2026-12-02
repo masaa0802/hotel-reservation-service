@@ -2,7 +2,7 @@
 
 Design submission for the Mid-Level Backend Engineer technical assignment.
 
-> TODO: One or two sentences summarizing the design (e.g. the core idea behind availability, concurrency control and idempotency).
+An API Gateway handles authentication and rate limiting in front of two services: a read-heavy Search Service and a Reservation Service. Both use one PostgreSQL database, where availability and prices are stored as one row per room type per date. A booking locks those rows and reduces them in a single transaction, so a room is never sold twice, and a required idempotency key makes sure a retried request never creates a second reservation.
 
 Key assumptions are listed in [docs/07-tradeoffs-and-assumptions.md](docs/07-tradeoffs-and-assumptions.md#what-assumptions-did-i-make).
 
@@ -21,12 +21,12 @@ Key assumptions are listed in [docs/07-tradeoffs-and-assumptions.md](docs/07-tra
 
 ## Optional Implementation
 
-TODO: Not implemented / Option A, B or C — and where the code lives.
+Not implemented. The time was spent on the design and the reasoning behind it.
 
 ## AI Tool Usage
 
 | Tool | Used for |
 | --- | --- |
-| TODO | TODO |
+| Claude | Translating the assignment, discussing design options as a sounding board, drafting the English documents, and creating the diagrams. |
 
 All content in this repository has been reviewed, and I can explain and defend every decision.
