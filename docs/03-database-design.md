@@ -53,6 +53,7 @@ erDiagram
         text status
         timestamptz status_updated_at
         timestamptz created_at
+        text idempotency_key
     }
 ```
 
@@ -118,6 +119,7 @@ One row per room type per date: about 182.5 million rows (100,000 hotels × 5 ro
 | `status` | text | `CONFIRMED` or `CANCELLED`. |
 | `status_updated_at` | timestamptz | When `status` last changed. |
 | `created_at` | timestamptz | When the reservation was created. |
+| `idempotency_key` | text | Value of the `Idempotency-Key` header. Used to detect duplicate requests (see Part 6). |
 
 ## Primary Keys
 
@@ -143,6 +145,7 @@ One row per room type per date: about 182.5 million rows (100,000 hotels × 5 ro
 | `hotels` | `(city_id)` | First step of a search: find the hotels in the city without scanning all 100,000 hotels. |
 | `room_types` | `(hotel_id)` | Find the room types of the matching hotels (2,500 hotels in Osaka) without scanning about 500,000 room types. |
 | `inventory` | `(room_type_id, date)` | The most important index. Used by both search and booking to read only the few rows for a stay out of about 182.5 million. Created by the primary key. |
+| `reservations` | `(travel_agency_id, idempotency_key)` | Finds an existing reservation for a retried request (Part 6). Created by the UNIQUE constraint. |
 
 PostgreSQL creates indexes for primary keys and UNIQUE constraints, but not for foreign key columns, so the first two are created explicitly.
 
@@ -159,6 +162,7 @@ No index is added for listing reservations by agency or by hotel, because no API
 | `reservations` | `CHECK (rooms BETWEEN 1 AND 5)` | Matches the API limit; larger group bookings are handled separately. |
 | `reservations` | `CHECK (adults >= 1)` | A reservation has at least one guest. |
 | `reservations` | `CHECK (status IN ('CONFIRMED', 'CANCELLED'))` | Only known statuses can be stored. |
+| `reservations` | `UNIQUE (travel_agency_id, idempotency_key)` | One reservation per idempotency key per agency, so a retried request can never create a second reservation (Part 6). |
 
 These checks repeat the API's validation rules on purpose. The API rejects bad input first (400), and the database guarantees that invalid data is never stored, even if a bug or another code path writes to it.
 
